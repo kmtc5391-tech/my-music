@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 숨은 명곡 추천판</title>
+    <style>
+        /* 변수 선언 및 기본 리셋 */
+        :root {
+            --bg-color: #0f0f12;
+            --card-bg: #1a1a24;
+            --input-bg: #252533;
+            --accent-color: #8b5cf6;
+            --accent-hover: #a78bfa;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+            --border-color: #2e2e3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px 10px;
+        }
+
+        /* 컨테이너 */
+        .container {
+            max-width: 768px;
+            margin: 0 auto;
+        }
+
+        /* 헤더 */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* 추천 양식 */
+        .recommend-form {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-sub);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* 구분선 타이틀 */
+        .list-title {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-title span {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+        }
+
+        /* 명곡 리스트 */
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .song-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .song-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .recommender {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .recommender span {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .card-date {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        /* 유튜브 영상 컨테이너 (16:9 반응형 비율 적용) */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 비율 */
+            height: 0;
+            overflow: hidden;
+            border-top: 1px solid var(--border-color);
+            background-color: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .invalid-video-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* 알림 메시지 */
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-sub);
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 헤더 -->
+        <header>
+            <h1>오늘의 숨은 명곡 추천판</h1>
+            <p>나만 알기 아까운 보석 같은 노래들을 공유해주세요.</p>
+        </header>
+
+        <!-- 추천 작성 영역 -->
+        <section class="recommend-form">
+            <form id="songForm">
+                <div class="form-group">
+                    <label for="nickname">추천인 닉네임</label>
+                    <input type="text" id="nickname" placeholder="닉네임을 입력하세요" required maxlength="15">
+                </div>
+                <div class="form-group">
+                    <label for="songTitle">가수 및 곡 제목</label>
+                    <input type="text" id="songTitle" placeholder="예: 아이유 - Love wins all" required>
+                </div>
+                <div class="form-group">
+                    <label for="youtubeUrl">유튜브 영상 링크(URL)</label>
+                    <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=... 또는 https://youtu.be/..." required>
+                </div>
+                <button type="submit" class="btn-submit">명곡 추천하기</button>
+            </form>
+        </section>
+
+        <!-- 추천 리스트 영역 -->
+        <section>
+            <h2 class="list-title">
+                최신 추천 명곡 
+                <span id="totalCount">0곡 등록됨</span>
+            </h2>
+            <div id="songList" class="song-list">
+                <div class="empty-message">등록된 명곡이 없습니다. 첫 번째 추천인이 되어보세요!</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase SDK v10 로드 (ES Module 방식 사용) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            onSnapshot, 
+            query, 
+            orderBy, 
+            serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Firebase 설정 구성
+        const firebaseConfig = {
+  apiKey: "AIzaSyBM_3wSEjA7ux7duHJx46OKwao2GMDk_Qg",
+  authDomain: "my-music-aa838.firebaseapp.com",
+  projectId: "my-music-aa838",
+  storageBucket: "my-music-aa838.firebasestorage.app",
+  messagingSenderId: "756034959207",
+  appId: "1:756034959207:web:ebf88089af4196b450a1c2"
+};
+        // Firebase 초기화
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const collectionRef = collection(db, "hidden_songs");
+
+        // 유튜브 URL에서 Video ID를 추출하는 함수
+        function extractVideoId(url) {
+            if (!url) return null;
+            
+            // 일반적인 유튜브 데스크톱/모바일 웹, 공유 단축 링크, shorts 경로 매칭
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        // 날짜 포맷팅 함수 (yyyy. mm. dd. hh:mm)
+        function formatDate(timestamp) {
+            if (!timestamp) return "방금 전";
+            const date = timestamp.toDate();
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}. ${month}. ${day}. ${hours}:${minutes}`;
+        }
+
+        // 데이터 등록 이벤트 핸들러
+        const songForm = document.getElementById("songForm");
+        songForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const nickname = document.getElementById("nickname").value.trim();
+            const songTitle = document.getElementById("songTitle").value.trim();
+            const youtubeUrl = document.getElementById("youtubeUrl").value.trim();
+
+            if (!nickname || !songTitle || !youtubeUrl) {
+                alert("모든 필드를 입력해 주세요.");
+                return;
+            }
+
+            try {
+                // 저장 버튼 비활성화로 중복 제출 방지
+                const submitBtn = songForm.querySelector(".btn-submit");
+                submitBtn.disabled = true;
+                submitBtn.innerText = "저장 중...";
+
+                await addDoc(collectionRef, {
+                    nickname: nickname,
+                    songTitle: songTitle,
+                    youtubeUrl: youtubeUrl,
+                    timestamp: serverTimestamp()
+                });
+
+                // 입력 폼 초기화
+                songForm.reset();
+                alert("명곡이 등록되었습니다!");
+            } catch (error) {
+                console.error("Error adding document: ", error);
+                alert("등록 중 오류가 발생했습니다. 다시 시도해 주세요.");
+            } finally {
+                const submitBtn = songForm.querySelector(".btn-submit");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "명곡 추천하기";
+            }
+        });
+
+        // 데이터 실시간 수신 및 표시
+        const q = query(collectionRef, orderBy("timestamp", "desc"));
+        const songListContainer = document.getElementById("songList");
+        const totalCountSpan = document.getElementById("totalCount");
+
+        onSnapshot(q, (querySnapshot) => {
+            // 등록된 곡 수 업데이트
+            const totalCount = querySnapshot.size;
+            totalCountSpan.innerText = `${totalCount}곡 등록됨`;
+
+            if (querySnapshot.empty) {
+                songListContainer.innerHTML = `<div class="empty-message">등록된 명곡이 없습니다. 첫 번째 추천인이 되어보세요!</div>`;
+                return;
+            }
+
+            let htmlContent = "";
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const videoId = extractVideoId(data.youtubeUrl);
+                const formattedDate = formatDate(data.timestamp);
+
+                htmlContent += `
+                    <div class="song-card">
+                        <div class="card-body">
+                            <div class="card-header-info">
+                                <div>
+                                    <h3 class="song-title">${escapeHtml(data.songTitle)}</h3>
+                                    <p class="recommender">추천인: <span>${escapeHtml(data.nickname)}</span></p>
+                                </div>
+                                <span class="card-date">${formattedDate}</span>
+                            </div>
+                        </div>
+                        <div class="video-wrapper">
+                            ${videoId 
+                                ? `<iframe src="https://www.youtube.com/embed/${videoId}" allowfullscreen></iframe>`
+                                : `<div class="invalid-video-msg">유효하지 않은 유튜브 주소이거나 비디오 ID를 찾을 수 없습니다.</div>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+            songListContainer.innerHTML = htmlContent;
+        }, (error) => {
+            console.error("Error listening to collection: ", error);
+        });
+
+        // XSS 방지를 위한 HTML 이스케이프 함수
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+        }
+    </script>
+</body>
+</html>
