@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>오늘의 숨은 명곡 추천판</title>
+    <title>오늘의 노래 추천</title>
     <style>
         /* 변수 선언 및 기본 리셋 */
         :root {
@@ -127,7 +127,7 @@
             color: var(--accent-color);
         }
 
-        /* 명곡 리스트 */
+        /* 노래 리스트 */
         .song-list {
             display: flex;
             flex-direction: column;
@@ -220,7 +220,7 @@
     <div class="container">
         <!-- 헤더 -->
         <header>
-            <h1>오늘의 숨은 명곡 추천판</h1>
+            <h1>오늘의 노래 추천</h1>
             <p>나만 알기 아까운 보석 같은 노래들을 공유해주세요.</p>
         </header>
 
@@ -246,11 +246,11 @@
         <!-- 추천 리스트 영역 -->
         <section>
             <h2 class="list-title">
-                최신 추천 명곡 
+                최신 추천 노래 
                 <span id="totalCount">0곡 등록됨</span>
             </h2>
             <div id="songList" class="song-list">
-                <div class="empty-message">등록된 명곡이 없습니다. 첫 번째 추천인이 되어보세요!</div>
+                <div class="empty-message">등록된 노래가 없습니다. 첫 번째 추천인이 되어보세요!</div>
             </div>
         </section>
     </div>
@@ -334,14 +334,14 @@
 
                 // 입력 폼 초기화
                 songForm.reset();
-                alert("명곡이 등록되었습니다!");
+                alert("노래가 등록되었습니다!");
             } catch (error) {
                 console.error("Error adding document: ", error);
                 alert("등록 중 오류가 발생했습니다. 다시 시도해 주세요.");
             } finally {
                 const submitBtn = songForm.querySelector(".btn-submit");
                 submitBtn.disabled = false;
-                submitBtn.innerText = "명곡 추천하기";
+                submitBtn.innerText = "노래 추천하기";
             }
         });
 
@@ -356,7 +356,7 @@
             totalCountSpan.innerText = `${totalCount}곡 등록됨`;
 
             if (querySnapshot.empty) {
-                songListContainer.innerHTML = `<div class="empty-message">등록된 명곡이 없습니다. 첫 번째 추천인이 되어보세요!</div>`;
+                songListContainer.innerHTML = `<div class="empty-message">등록된 노래가 없습니다. 첫 번째 추천인이 되어보세요!</div>`;
                 return;
             }
 
